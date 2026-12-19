@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>VIP Meritorious Award | Arnav Jalwekar</title>
+  <style>
+    :root {
+      --gold-1: #fff3b0;
+      --gold-2: #ffd166;
+      --gold-3: #d4a017;
+      --gold-4: #996515;
+      --royal-pink: #ff3e7f;
+      --royal-purple: #7c3aed;
+      --royal-cyan: #06b6d4;
+      --bg-deep: #06040a;
+      --glass-bg: rgba(14, 10, 22, 0.78);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      background: var(--bg-deep);
+      position: relative;
+    }
+
+    /* VIP Glossy Aurora Background */
+    .aurora-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 10%, #1c1328 0%, #090612 55%, #040307 100%);
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(95px);
+      opacity: 0.5;
+      animation: drift 16s ease-in-out infinite alternate;
+      will-change: transform;
+    }
+    .orb-gold {
+      width: 540px; height: 540px;
+      background: radial-gradient(circle, rgba(255, 209, 102, 0.78), rgba(153, 101, 21, 0.2));
+      top: -150px; left: 50%;
+      transform: translateX(-50%);
+      animation-duration: 14s;
+    }
+    .orb-purple {
+      width: 460px; height: 460px;
+      background: radial-gradient(circle, #7c3aed, #4c1d95);
+      bottom: -140px; left: -100px;
+      opacity: 0.48;
+      animation-duration: 19s;
+    }
+    .orb-rose {
+      width: 420px; height: 420px;
+      background: radial-gradient(circle, #ff3e7f, #831843);
+      bottom: -100px; right: -90px;
+      opacity: 0.4;
+      animation-duration: 17s;
+      animation-delay: -5s;
+    }
+
+    /* Subtle Diagonal Glossy Grid */
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255, 209, 102, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 209, 102, 0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(circle at center, rgba(0,0,0,0.95) 20%, transparent 78%);
+    }
+
+    /* Canvases */
+    #sparkleCanvas, #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #sparkleCanvas { z-index: 2; }
+    #confettiCanvas { z-index: 30; }
+
+    /* Realistic 4-Second Stage Smoke Overlay */
+    #smokeOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: radial-gradient(circle at 50% 60%, #1d1c24 0%, #09080d 100%);
+      overflow: hidden;
+      pointer-events: all;
+      transition: opacity 1.15s ease, visibility 1.15s ease;
+    }
+    #smokeOverlay.clear {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    #smokeCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      filter: blur(22px) contrast(1.15);
+      transform: scale(1.08);
+    }
+    .smoke-mist {
+      position: absolute;
+      inset: -25%;
+      background:
+        radial-gradient(ellipse at 25% 55%, rgba(225, 228, 240, 0.42), transparent 55%),
+        radial-gradient(ellipse at 75% 45%, rgba(200, 206, 222, 0.38), transparent 52%),
+        radial-gradient(ellipse at 50% 75%, rgba(185, 190, 206, 0.46), transparent 60%);
+      filter: blur(48px);
+      animation: mistRoll 4.2s ease-out forwards;
+      pointer-events: none;
+    }
+    @keyframes mistRoll {
+      0% { transform: translate(0, 0) scale(1); opacity: 0.95; }
+      65% { transform: translate(-4%, -6%) scale(1.18); opacity: 0.85; }
+      100% { transform: translate(6%, -12%) scale(1.38); opacity: 0; }
+    }
+
+    /* Post-Smoke Blue Blur Gate: "Press any key to continue or tap" */
+    #entryGate {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(34, 211, 238, 0.24), rgba(14, 42, 110, 0.56) 55%, rgba(5, 12, 34, 0.78) 100%);
+      backdrop-filter: blur(18px) saturate(1.3);
+      -webkit-backdrop-filter: blur(18px) saturate(1.3);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      cursor: pointer;
+      transition: opacity 0.65s ease, visibility 0.65s ease, backdrop-filter 0.65s ease;
+    }
+    #entryGate.show {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: all;
+    }
+    #entryGate.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .gate-card {
+      padding: 26px 34px;
+      border-radius: 22px;
+      background: rgba(8, 22, 58, 0.62);
+      border: 1px solid rgba(103, 232, 249, 0.45);
+      box-shadow:
+        0 24px 70px rgba(0, 0, 0, 0.65),
+        0 0 45px rgba(34, 211, 238, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      text-align: center;
+      max-width: 92vw;
+      animation: gateFloat 2.6s ease-in-out infinite;
+    }
+    .gate-title {
+      font-size: clamp(1.05rem, 3.6vw, 1.5rem);
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: #e0f7ff;
+      text-shadow: 0 0 22px rgba(34, 211, 238, 0.55);
+      margin-bottom: 6px;
+    }
+    .gate-sub {
+      font-size: clamp(0.78rem, 2.4vw, 0.92rem);
+      color: rgba(186, 230, 253, 0.85);
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+    }
+    @keyframes gateFloat {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-5px) scale(1.02); }
+    }
+
+    /* Main VIP Stage - No Scroll */
+    .stage {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 980px;
+      height: 100dvh;
+      padding: 14px 16px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+      opacity: 0;
+      transform: translateY(18px) scale(0.96);
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .stage.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .vip-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 18px;
+      border-radius: 99px;
+      background: linear-gradient(135deg, rgba(255, 209, 102, 0.18), rgba(153, 101, 21, 0.12));
+      border: 1px solid rgba(255, 209, 102, 0.65);
+      color: var(--gold-1);
+      font-size: clamp(0.64rem, 1.8vw, 0.74rem);
+      font-weight: 800;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 0 26px rgba(255, 209, 102, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+      animation: badgeGlow 2.8s ease-in-out infinite;
+    }
+
+    h1 {
+      font-size: clamp(1.5rem, 4.4vw, 2.8rem);
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      line-height: 1.05;
+      background: linear-gradient(90deg, var(--gold-1) 0%, var(--gold-2) 30%, #ffffff 50%, var(--gold-2) 70%, var(--gold-3) 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmerText 4.5s linear infinite;
+      filter: drop-shadow(0 8px 24px rgba(255, 209, 102, 0.22));
+    }
+
+    .owner-plate {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 209, 102, 0.35);
+      backdrop-filter: blur(12px);
+      font-size: clamp(0.82rem, 2.2vw, 1rem);
+      color: rgba(255, 255, 255, 0.85);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+    .owner-plate .owner-label {
+      color: var(--gold-2);
+      font-weight: 800;
+      text-transform: uppercase;
+      font-size: clamp(0.66rem, 1.7vw, 0.74rem);
+      letter-spacing: 1.4px;
+    }
+    .owner-plate .owner-name {
+      font-weight: 800;
+      color: #fff;
+      text-shadow: 0 0 14px rgba(255, 209, 102, 0.55);
+    }
+
+    /* 3D Glossy Certificate Frame + VIP Side Aura */
+    .cert-wrapper {
+      perspective: 1400px;
+      width: 100%;
+      max-width: 740px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex: 0 1 auto;
+      min-height: 0;
+      position: relative;
+    }
+
+    .cert-aura {
+      position: absolute;
+      inset: -26px -44px;
+      border-radius: 36px;
+      background:
+        radial-gradient(circle at 12% 50%, rgba(255, 209, 102, 0.52), transparent 45%),
+        radial-gradient(circle at 88% 50%, rgba(255, 62, 127, 0.48), transparent 45%),
+        radial-gradient(circle at 50% 50%, rgba(124, 58, 237, 0.35), transparent 68%);
+      filter: blur(28px);
+      z-index: 0;
+      pointer-events: none;
+      animation: auraPulse 4s ease-in-out infinite alternate;
+    }
+
+    .cert-frame {
+      position: relative;
+      z-index: 2;
+      padding: 12px;
+      border-radius: 22px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px);
+      box-shadow:
+        0 28px 75px rgba(0, 0, 0, 0.85),
+        -24px 0 55px rgba(255, 209, 102, 0.25),
+        24px 0 55px rgba(255, 62, 127, 0.24),
+        inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      transform-style: preserve-3d;
+      transition: transform 0.18s ease-out;
+      animation: floatCard 5.5s ease-in-out infinite;
+      max-height: 54dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .cert-frame::before {
+      content: '';
+      position: absolute;
+      inset: -120%;
+      background: conic-gradient(
+        from 0deg,
+        var(--gold-1),
+        var(--gold-3),
+        var(--royal-pink),
+        var(--royal-purple),
+        var(--royal-cyan),
+        var(--gold-2),
+        var(--gold-1)
+      );
+      animation: spinLayer 6s linear infinite;
+      z-index: -2;
+    }
+
+    .cert-frame::after {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      border-radius: 19px;
+      background: linear-gradient(145deg, rgba(19, 13, 31, 0.96), rgba(9, 6, 16, 0.96));
+      z-index: -1;
+    }
+
+    .cert-inner {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(255, 209, 102, 0.14), rgba(10, 8, 18, 0.96) 72%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      max-height: calc(54dvh - 24px);
+    }
+
+    .cert-inner img {
+      max-width: 100%;
+      max-height: calc(54dvh - 24px);
+      width: auto;
+      height: auto;
+      display: block;
+      border-radius: 14px;
+      object-fit: contain;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    /* Slow Liquid Glossy Polish Sweep (Every 5s) */
+    .polish-sheen {
+      position: absolute;
+      top: -60%;
+      left: -85%;
+      width: 48%;
+      height: 220%;
+      background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 243, 176, 0.12) 28%,
+        rgba(255, 255, 255, 0.72) 50%,
+        rgba(255, 243, 176, 0.12) 72%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      transform: rotate(24deg);
+      pointer-events: none;
+      opacity: 0;
+    }
+    .polish-sheen.active {
+      animation: polishSweep 2.4s cubic-bezier(0.22, 0.8, 0.25, 1) forwards;
+    }
+
+    .missing-img {
+      display: none;
+      padding: 40px 24px;
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+    .missing-img strong { color: var(--gold-2); }
+
+    /* VIP Action Buttons */
+    .msg-cta-wrap {
+      margin-top: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-msg {
+      padding: 12px 26px;
+      border-radius: 16px;
+      border: none;
+      background: linear-gradient(135deg, var(--gold-1), var(--gold-2), var(--gold-3));
+      color: #140d00;
+      font-size: clamp(0.86rem, 2.3vw, 0.96rem);
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 12px 32px rgba(255, 209, 102, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.8);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+    .btn-msg:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 16px 40px rgba(255, 209, 102, 0.6);
+    }
+    .btn-msg:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .btn-return {
+      padding: 12px 22px;
+      border-radius: 16px;
+      border: 1px solid rgba(103, 232, 249, 0.55);
+      background: rgba(14, 42, 110, 0.55);
+      color: #e0f7ff;
+      font-size: clamp(0.86rem, 2.3vw, 0.96rem);
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 28px rgba(6, 182, 212, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+    }
+    .btn-return:hover {
+      transform: translateY(-3px) scale(1.02);
+      background: rgba(22, 66, 160, 0.75);
+      box-shadow: 0 14px 36px rgba(34, 211, 238, 0.42);
+    }
+    .btn-return:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    /* Both Gold SVG Party Popper Cannons (Always visible on desktop & mobile) */
+    .cannon {
+      position: fixed;
+      bottom: calc(10px + env(safe-area-inset-bottom));
+      width: 76px;
+      height: 76px;
+      z-index: 40;
+      pointer-events: none;
+      filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.72));
+      transition: transform 0.22s cubic-bezier(0.175, 0.885, 0.32, 1.35);
+    }
+    .cannon-left {
+      left: calc(10px + env(safe-area-inset-left));
+      transform-origin: bottom left;
+      transform: rotate(10deg);
+    }
+    .cannon-right {
+      right: calc(10px + env(safe-area-inset-right));
+      transform-origin: bottom right;
+      transform: scaleX(-1) rotate(10deg);
+    }
+    .cannon-left.boom {
+      transform: rotate(22deg) scale(1.22) translate(-4px, 4px);
+    }
+    .cannon-right.boom {
+      transform: scaleX(-1) rotate(22deg) scale(1.22) translate(-4px, 4px);
+    }
+
+    #bgSong { display: none; }
+
+    /* Leave Message Modal */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 3, 10, 0.88);
+      backdrop-filter: blur(16px);
+      z-index: 90;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+    .modal.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .msg-card {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      padding: 28px 26px 24px;
+      border-radius: 22px;
+      background: linear-gradient(145deg, rgba(24, 17, 38, 0.96), rgba(10, 7, 18, 0.96));
+      border: 1px solid rgba(255, 209, 102, 0.45);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.85), 0 0 45px rgba(255, 209, 102, 0.18);
+      text-align: left;
+      transform: translateY(16px) scale(0.96);
+      transition: transform 0.3s ease;
+    }
+    .modal.open .msg-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 18px;
+      font-size: 1.8rem;
+      color: var(--gold-1);
+      background: none;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .modal-close:hover { transform: scale(1.2); }
+
+    .msg-card h2 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--gold-1);
+      margin-bottom: 4px;
+    }
+    .msg-card .msg-sub {
+      font-size: 0.84rem;
+      color: rgba(255, 255, 255, 0.68);
+      margin-bottom: 18px;
+    }
+
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--gold-2);
+      margin-bottom: 6px;
+    }
+    .field input,
+    .field textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-size: 0.94rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .field textarea { resize: none; height: 100px; }
+    .field input:focus,
+    .field textarea:focus {
+      border-color: var(--gold-2);
+      box-shadow: 0 0 0 3px rgba(255, 209, 102, 0.18);
+    }
+
+    .send-btn {
+      width: 100%;
+      padding: 13px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, var(--gold-1), var(--gold-2), var(--gold-3));
+      color: #140d00;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.2s, opacity 0.2s;
+    }
+    .send-btn:hover { transform: translateY(-2px); }
+    .send-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    .form-status {
+      margin-top: 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-align: center;
+      min-height: 18px;
+    }
+    .status-ok { color: #4ade80; }
+    .status-err { color: #fb7185; }
+
+    @keyframes spinLayer {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes auraPulse {
+      0% { transform: scale(0.97); opacity: 0.72; }
+      100% { transform: scale(1.04); opacity: 1; }
+    }
+    @keyframes drift {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(55px, 40px) scale(1.14); }
+    }
+    @keyframes shimmerText { to { background-position: 200% center; } }
+    @keyframes badgeGlow {
+      0%, 100% { box-shadow: 0 0 22px rgba(255, 209, 102, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.4); }
+      50% { box-shadow: 0 0 38px rgba(255, 209, 102, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.65); }
+    }
+    @keyframes floatCard {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    @keyframes polishSweep {
+      0% { left: -85%; opacity: 0; }
+      18% { opacity: 1; }
+      82% { opacity: 1; }
+      100% { left: 155%; opacity: 0; }
+    }
+
+    @media (max-width: 600px) {
+      .cannon { width: 52px; height: 52px; bottom: calc(8px + env(safe-area-inset-bottom)); }
+      .cannon-left { left: calc(6px + env(safe-area-inset-left)); }
+      .cannon-right { right: calc(6px + env(safe-area-inset-right)); }
+      .stage { padding: 12px 58px 72px; gap: 8px; }
+      .cert-frame { padding: 8px; max-height: 46dvh; }
+      .cert-inner, .cert-inner img { max-height: calc(46dvh - 16px); }
+      .cert-aura { inset: -14px -18px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Realistic 4-Second Smoke Reveal Overlay -->
+  <div id="smokeOverlay">
+    <div class="smoke-mist"></div>
+    <canvas id="smokeCanvas"></canvas>
+  </div>
+
+  <!-- Post-Smoke Blurry Blue Entry Gate -->
+  <div id="entryGate" role="button" tabindex="0" aria-label="Press any key to continue or tap">
+    <div class="gate-card">
+      <div class="gate-title">Press any key to continue or tap</div>
+      <div class="gate-sub">Unlocks VIP Award &amp; Music</div>
+    </div>
+  </div>
+
+  <!-- Audio Element (poi.mp3) -->
+  <audio id="bgSong" src="poi.mp3" loop preload="auto"></audio>
+
+  <!-- VIP Glossy Background -->
+  <div class="aurora-bg">
+    <div class="orb orb-gold"></div>
+    <div class="orb orb-purple"></div>
+    <div class="orb orb-rose"></div>
+  </div>
+  <div class="grid-overlay"></div>
+
+  <!-- Sparkles & Confetti Canvases -->
+  <canvas id="sparkleCanvas"></canvas>
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Visible Gold SVG Party Popper Cannons (Left & Right) -->
+  <svg class="cannon cannon-left" id="cannonLeft" viewBox="0 0 100 100" fill="none">
+    <defs>
+      <linearGradient id="vipCone" x1="0" y1="100" x2="80" y2="20" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#996515"/>
+        <stop offset="45%" stop-color="#ffd166"/>
+        <stop offset="100%" stop-color="#fff3b0"/>
+      </linearGradient>
+    </defs>
+    <path d="M12 88 L42 22 L78 58 Z" fill="url(#vipCone)" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M27 56 L58 86" stroke="#ff3e7f" stroke-width="5" stroke-linecap="round"/>
+    <path d="M34 40 L68 74" stroke="#7c3aed" stroke-width="4" stroke-linecap="round"/>
+    <ellipse cx="60" cy="40" rx="26" ry="9" transform="rotate(45 60 40)" fill="#fff" opacity="0.94"/>
+    <circle cx="80" cy="18" r="5" fill="#ffd166"/>
+    <circle cx="90" cy="34" r="4" fill="#ff3e7f"/>
+    <circle cx="64" cy="12" r="4" fill="#06b6d4"/>
+  </svg>
+
+  <svg class="cannon cannon-right" id="cannonRight" viewBox="0 0 100 100" fill="none">
+    <path d="M12 88 L42 22 L78 58 Z" fill="url(#vipCone)" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M27 56 L58 86" stroke="#ff3e7f" stroke-width="5" stroke-linecap="round"/>
+    <path d="M34 40 L68 74" stroke="#7c3aed" stroke-width="4" stroke-linecap="round"/>
+    <ellipse cx="60" cy="40" rx="26" ry="9" transform="rotate(45 60 40)" fill="#fff" opacity="0.94"/>
+    <circle cx="80" cy="18" r="5" fill="#ffd166"/>
+    <circle cx="90" cy="34" r="4" fill="#ff3e7f"/>
+    <circle cx="64" cy="12" r="4" fill="#06b6d4"/>
+  </svg>
+
+  <!-- Main Stage (No Scroll) -->
+  <main class="stage" id="stage">
+    <div class="vip-badge">VIP Honors &bull; Official Recognition</div>
+    <h1>Meritorious Award</h1>
+    <div class="owner-plate">
+      <span class="owner-label">Owner of the Award</span>
+      <span class="owner-name">Arnav Jalwekar</span>
+    </div>
+
+    <div class="cert-wrapper">
+      <div class="cert-aura"></div>
+      <div class="cert-frame" id="certFrame">
+        <div class="cert-inner">
+          <img
+            src="robo.png"
+            alt="Arnav Jalwekar Meritorious Award Certificate"
+            id="certImg"
+            onerror="this.style.display='none'; document.getElementById('missingMsg').style.display='block';"
+          />
+          <div class="missing-img" id="missingMsg">
+            Could not find <strong>robo.png</strong>.<br />
+            Make sure <strong>robo.png</strong> is saved in the exact same folder as this <code>index.html</code> file!
+          </div>
+          <div class="polish-sheen" id="polishSheen"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="msg-cta-wrap">
+      <button class="btn-msg" id="openMsgBtn">Leave Your Message</button>
+      <button class="btn-return" id="returnMainBtn" type="button">Return to Main Page</button>
+    </div>
+  </main>
+
+  <!-- Leave Your Message Modal -->
+  <div class="modal" id="msgModal">
+    <div class="msg-card">
+      <button class="modal-close" id="closeMsgBtn">&times;</button>
+      <h2>Leave Your Message</h2>
+      <p class="msg-sub">Drop a note for Arnav Jalwekar</p>
+      <form id="msgForm">
+        <div class="field">
+          <label for="senderName">Your Name</label>
+          <input type="text" id="senderName" placeholder="Enter your name" maxlength="40" required />
+        </div>
+        <div class="field">
+          <label for="senderMsg">Your Message</label>
+          <textarea id="senderMsg" placeholder="Write your congratulations or note..." maxlength="500" required></textarea>
+        </div>
+        <button type="submit" class="send-btn" id="sendBtn">Send Message</button>
+        <div class="form-status" id="formStatus"></div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const WEBHOOK_URL = "https://discord.com/api/webhooks/1583794396816744468/AqecsX5iWS-BktNVRr3cL_dLFov-JY3w_pQAX0I4d_vgv8xfMC6jbcO-4Wp9Izp5Nhm8";
+    const MAIN_PAGE_URL = "https://arnavjalwekar4-code.github.io/about-me/";
+    const MAX_MESSAGES = 50;
+    const STORAGE_KEY = "arnav_award_msg_count";
+
+    const stage = document.getElementById('stage');
+    const bgSong = document.getElementById('bgSong');
+    const entryGate = document.getElementById('entryGate');
+    const smokeOverlay = document.getElementById('smokeOverlay');
+    const smokeCanvas = document.getElementById('smokeCanvas');
+    const smCtx = smokeCanvas.getContext('2d');
+
+    let gateShown = false;
+    let gateDismissed = false;
+    let celebrationTimersStarted = false;
+    let pausedByTabSwitch = false;
+
+    function playSong() {
+      bgSong.volume = 0.85;
+      bgSong.play().catch(() => {});
+    }
+
+    function dismissGateAndPlay() {
+      if (!gateShown || gateDismissed) return;
+      gateDismissed = true;
+      entryGate.classList.remove('show');
+      entryGate.classList.add('hide');
+      stage.classList.add('visible');
+
+      playSong();
+      fireBothPoppers();
+      triggerPolish();
+
+      if (!celebrationTimersStarted) {
+        celebrationTimersStarted = true;
+        setInterval(fireBothPoppers, 3000);
+        setInterval(triggerPolish, 5000);
+      }
+    }
+
+    entryGate.addEventListener('pointerdown', dismissGateAndPlay);
+    window.addEventListener('keydown', (e) => {
+      if (!gateShown || gateDismissed) return;
+      if (e.key === 'Tab') return;
+      dismissGateAndPlay();
+    });
+
+    // Pause song when leaving tab; resume when returning
+    document.addEventListener('visibilitychange', () => {
+      if (!gateDismissed) return;
+      if (document.hidden) {
+        if (!bgSong.paused) {
+          pausedByTabSwitch = true;
+          bgSong.pause();
+        }
+      } else if (pausedByTabSwitch) {
+        pausedByTabSwitch = false;
+        playSong();
+      }
+    });
+
+    // Return to Main Page: open link and try to close this tab
+    document.getElementById('returnMainBtn').addEventListener('click', () => {
+      bgSong.pause();
+      const newWin = window.open(MAIN_PAGE_URL, '_blank', 'noopener,noreferrer');
+      window.open('', '_self');
+      window.close();
+      setTimeout(() => {
+        if (!window.closed) {
+          if (newWin) {
+            try { newWin.focus(); } catch (e) {}
+          }
+          window.location.href = MAIN_PAGE_URL;
+        }
+      }, 220);
+    });
+
+    // 1. Realistic Billowing Smoke Reveal (4 Seconds) -> Blurry Blue Gate
+    function createCloudSprite() {
+      const s = 256;
+      const off = document.createElement('canvas');
+      off.width = s;
+      off.height = s;
+      const octx = off.getContext('2d');
+
+      const blobs = [
+        [128, 128, 110, 0.34],
+        [92, 116, 78, 0.28],
+        [164, 120, 82, 0.26],
+        [120, 96, 70, 0.24],
+        [136, 152, 74, 0.22]
+      ];
+      for (const [bx, by, br, ba] of blobs) {
+        const g = octx.createRadialGradient(bx, by, 4, bx, by, br);
+        g.addColorStop(0, `rgba(225, 228, 238, ${ba})`);
+        g.addColorStop(0.45, `rgba(175, 180, 198, ${ba * 0.55})`);
+        g.addColorStop(1, 'rgba(120, 125, 140, 0)');
+        octx.fillStyle = g;
+        octx.beginPath();
+        octx.arc(bx, by, br, 0, Math.PI * 2);
+        octx.fill();
+      }
+      return off;
+    }
+
+    const cloudSprite = createCloudSprite();
+    let smokeActive = true;
+
+    function resizeSmoke() {
+      smokeCanvas.width = window.innerWidth;
+      smokeCanvas.height = window.innerHeight;
+    }
+    resizeSmoke();
+    window.addEventListener('resize', resizeSmoke);
+
+    const smokeParticles = Array.from({ length: 58 }, () => ({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      size: Math.random() * 340 + 260,
+      vx: (Math.random() - 0.5) * 2.2,
+      vy: -(Math.random() * 1.4 + 0.5),
+      rot: Math.random() * Math.PI * 2,
+      vrot: (Math.random() - 0.5) * 0.012,
+      alpha: Math.random() * 0.48 + 0.36
+    }));
+
+    const smokeStartTime = performance.now();
+    const SMOKE_DURATION = 4000;
+
+    function animateSmoke(now) {
+      if (!smokeActive) return;
+      const elapsed = now - smokeStartTime;
+      const progress = Math.min(elapsed / SMOKE_DURATION, 1);
+
+      smCtx.clearRect(0, 0, smokeCanvas.width, smokeCanvas.height);
+      const fade = progress < 0.55 ? 1 : 1 - (progress - 0.55) / 0.45;
+
+      for (const p of smokeParticles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.size += 1.25;
+        p.rot += p.vrot;
+
+        if (progress > 0.45) {
+          const dx = p.x - smokeCanvas.width / 2;
+          p.x += Math.sign(dx || 1) * 1.8 * (progress - 0.45);
+        }
+
+        smCtx.save();
+        smCtx.translate(p.x, p.y);
+        smCtx.rotate(p.rot);
+        smCtx.globalAlpha = Math.max(0, p.alpha * fade);
+        smCtx.drawImage(cloudSprite, -p.size / 2, -p.size / 2, p.size, p.size);
+        smCtx.restore();
+      }
+
+      if (elapsed < SMOKE_DURATION) {
+        requestAnimationFrame(animateSmoke);
+      } else {
+        smokeActive = false;
+        smokeOverlay.classList.add('clear');
+        gateShown = true;
+        entryGate.classList.add('show');
+        entryGate.focus();
+      }
+    }
+    requestAnimationFrame(animateSmoke);
+
+    // 2. Discord Webhook Message Modal
+    const openMsgBtn = document.getElementById('openMsgBtn');
+    const closeMsgBtn = document.getElementById('closeMsgBtn');
+    const msgModal = document.getElementById('msgModal');
+    const msgForm = document.getElementById('msgForm');
+    const sendBtn = document.getElementById('sendBtn');
+    const formStatus = document.getElementById('formStatus');
+
+    let msgCount = parseInt(localStorage.getItem(STORAGE_KEY) || "0", 10);
+    if (isNaN(msgCount) || msgCount < 0) msgCount = 0;
+
+    function syncSendButton() {
+      if (msgCount >= MAX_MESSAGES) {
+        sendBtn.disabled = true;
+        sendBtn.textContent = "Message Limit Reached (50/50)";
+      } else {
+        sendBtn.disabled = false;
+        sendBtn.textContent = "Send Message";
+      }
+    }
+    syncSendButton();
+
+    openMsgBtn.addEventListener('click', () => {
+      formStatus.textContent = "";
+      syncSendButton();
+      msgModal.classList.add('open');
+    });
+    closeMsgBtn.addEventListener('click', () => msgModal.classList.remove('open'));
+    msgModal.addEventListener('click', (e) => {
+      if (e.target === msgModal) msgModal.classList.remove('open');
+    });
+
+    msgForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (msgCount >= MAX_MESSAGES) {
+        formStatus.className = "form-status status-err";
+        formStatus.textContent = "Limit reached (50/50 messages).";
+        return;
+      }
+
+      const name = document.getElementById('senderName').value.trim();
+      const message = document.getElementById('senderMsg').value.trim();
+      if (!name || !message) return;
+
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      });
+      const timeStr = now.toLocaleTimeString('en-IN', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true
+      });
+
+      sendBtn.disabled = true;
+      sendBtn.textContent = "Sending...";
+      formStatus.textContent = "";
+
+      const payload = {
+        content: "@here New message on Arnav Jalwekar's Meritorious Award!",
+        allowed_mentions: { parse: ["everyone"] },
+        embeds: [
+          {
+            title: "VIP Meritorious Award — New Message",
+            color: 16765286,
+            fields: [
+              { name: "From", value: name, inline: true },
+              { name: "Count", value: `${msgCount + 1}/${MAX_MESSAGES}`, inline: true },
+              { name: "Message", value: message, inline: false },
+              { name: "Date", value: dateStr, inline: true },
+              { name: "Time", value: timeStr, inline: true }
+            ],
+            timestamp: now.toISOString(),
+            footer: { text: "Arnav Jalwekar • Award Showcase" }
+          }
+        ]
+      };
+
+      try {
+        const res = await fetch(WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        msgCount += 1;
+        localStorage.setItem(STORAGE_KEY, String(msgCount));
+        syncSendButton();
+
+        formStatus.className = "form-status status-ok";
+        formStatus.textContent = "Message sent successfully!";
+        msgForm.reset();
+        fireBothPoppers();
+
+        setTimeout(() => {
+          msgModal.classList.remove('open');
+        }, 1200);
+      } catch (err) {
+        formStatus.className = "form-status status-err";
+        formStatus.textContent = "Failed to send message. Please try again.";
+        syncSendButton();
+      }
+    });
+
+    // 3. Canvases Setup
+    const sparkleCanvas = document.getElementById('sparkleCanvas');
+    const sCtx = sparkleCanvas.getContext('2d');
+    const confettiCanvas = document.getElementById('confettiCanvas');
+    const cCtx = confettiCanvas.getContext('2d');
+
+    let W, H;
+    function resizeCanvases() {
+      W = sparkleCanvas.width = confettiCanvas.width = window.innerWidth;
+      H = sparkleCanvas.height = confettiCanvas.height = window.innerHeight;
+    }
+    resizeCanvases();
+    window.addEventListener('resize', resizeCanvases);
+
+    // Floating VIP Gold Dust
+    const sparkles = Array.from({ length: 85 }, () => ({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      r: Math.random() * 2.2 + 0.5,
+      vy: -(Math.random() * 0.42 + 0.12),
+      color: ['#fff3b0', '#ffd166', '#d4a017', '#ffffff', '#ff3e7f'][Math.floor(Math.random() * 5)],
+      phase: Math.random() * Math.PI * 2
+    }));
+
+    // 4. Visible Party Poppers (Confetti & Ribbons from both cannons)
+    const palette = [
+      '#fff3b0', '#ffd166', '#d4a017', '#ffffff',
+      '#ff3e7f', '#7c3aed', '#06b6d4', '#f59e0b'
+    ];
+    let particles = [];
+
+    function spawnCannonBurst(originX, originY, baseAngle, count = 66) {
+      const mobileScale = W < 600 ? 0.72 : 1;
+      for (let i = 0; i < count; i++) {
+        const roll = Math.random();
+        const type = roll < 0.36 ? 'ribbon' : roll < 0.8 ? 'foil' : 'star';
+        const angle = baseAngle + (Math.random() - 0.5) * 0.92;
+        const speed = (Math.random() * 14 + 9) * mobileScale;
+
+        particles.push({
+          x: originX,
+          y: originY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          gravity: type === 'ribbon' ? 0.14 : 0.22,
+          drag: 0.985,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          type,
+          w: type === 'ribbon' ? Math.random() * 6 + 4 : Math.random() * 9 + 6,
+          h: type === 'ribbon' ? Math.random() * 28 + 20 : Math.random() * 7 + 5,
+          rotation: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 0.24,
+          wobble: Math.random() * 10,
+          wobbleSpeed: Math.random() * 0.14 + 0.05,
+          life: 1,
+          decay: Math.random() * 0.0038 + 0.003
+        });
+      }
+    }
+
+    const cannonLeft = document.getElementById('cannonLeft');
+    const cannonRight = document.getElementById('cannonRight');
+
+    function fireBothPoppers() {
+      const offset = W < 600 ? 34 : 58;
+      spawnCannonBurst(offset, H - offset, -Math.PI * 0.28, 66);
+      spawnCannonBurst(W - offset, H - offset, -Math.PI * 0.72, 66);
+
+      cannonLeft.classList.add('boom');
+      cannonRight.classList.add('boom');
+      setTimeout(() => {
+        cannonLeft.classList.remove('boom');
+        cannonRight.classList.remove('boom');
+      }, 260);
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!gateDismissed) return;
+      if (e.target.closest('button') || e.target.closest('.modal')) return;
+      spawnCannonBurst(e.clientX, e.clientY, -Math.PI / 2, 28);
+    });
+
+    // 5. Slow Glossy Polish Sweep every 5 seconds
+    const polishSheen = document.getElementById('polishSheen');
+    function triggerPolish() {
+      polishSheen.classList.remove('active');
+      void polishSheen.offsetWidth;
+      polishSheen.classList.add('active');
+    }
+
+    // 6. Main Render Loop
+    function drawStar(ctx, r) {
+      ctx.beginPath();
+      for (let i = 0; i < 5; i++) {
+        ctx.lineTo(Math.cos((18 + i * 72) * Math.PI / 180) * r, -Math.sin((18 + i * 72) * Math.PI / 180) * r);
+        ctx.lineTo(Math.cos((54 + i * 72) * Math.PI / 180) * (r * 0.45), -Math.sin((54 + i * 72) * Math.PI / 180) * (r * 0.45));
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function animate() {
+      sCtx.clearRect(0, 0, W, H);
+      for (const s of sparkles) {
+        s.y += s.vy;
+        s.phase += 0.04;
+        if (s.y < -6) { s.y = H + 6; s.x = Math.random() * W; }
+        const alpha = 0.22 + (Math.sin(s.phase) + 1) * 0.36;
+        sCtx.beginPath();
+        sCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        sCtx.globalAlpha = alpha;
+        sCtx.fillStyle = s.color;
+        sCtx.fill();
+      }
+      sCtx.globalAlpha = 1;
+
+      cCtx.clearRect(0, 0, W, H);
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.vx *= p.drag;
+        p.vy = p.vy * p.drag + p.gravity;
+        p.x += p.vx + (p.type === 'ribbon' ? Math.sin(p.wobble) * 1.8 : 0);
+        p.y += p.vy;
+        p.rotation += p.rotSpeed;
+        p.wobble += p.wobbleSpeed;
+        p.life -= p.decay;
+
+        if (p.life <= 0 || p.y > H + 50) {
+          particles.splice(i, 1);
+          continue;
+        }
+
+        cCtx.save();
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate(p.rotation);
+        cCtx.globalAlpha = Math.max(0, p.life);
+        cCtx.fillStyle = p.color;
+
+        if (p.type === 'ribbon') {
+          cCtx.beginPath();
+          cCtx.moveTo(-p.w / 2, -p.h / 2);
+          cCtx.quadraticCurveTo(Math.sin(p.wobble) * 10, 0, p.w / 2, p.h / 2);
+          cCtx.lineTo(-p.w / 2, p.h / 2);
+          cCtx.quadraticCurveTo(Math.sin(p.wobble) * 10 - p.w, 0, -p.w / 2, -p.h / 2);
+          cCtx.fill();
+        } else if (p.type === 'star') {
+          drawStar(cCtx, p.w * 0.8);
+        } else {
+          const scaleY = Math.cos(p.wobble * 2);
+          cCtx.fillRect(-p.w / 2, (-p.h / 2) * scaleY, p.w, p.h * scaleY);
+        }
+        cCtx.restore();
+      }
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    // 7. 3D Mouse Tilt on Certificate
+    const certFrame = document.getElementById('certFrame');
+    certFrame.addEventListener('mousemove', (e) => {
+      const rect = certFrame.getBoundingClientRect();
+      const rotateX = (((e.clientY - rect.top) / rect.height) - 0.5) * -9;
+      const rotateY = (((e.clientX - rect.left) / rect.width) - 0.5) * 9;
+      certFrame.style.animation = 'none';
+      certFrame.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+    });
+    certFrame.addEventListener('mouseleave', () => {
+      certFrame.style.transform = '';
+      certFrame.style.animation = 'floatCard 5.5s ease-in-out infinite';
+    });
+  </script>
+</body>
+</html>
